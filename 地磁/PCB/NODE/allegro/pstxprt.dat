@@ -1,5 +1,5 @@
 FILE_TYPE = EXPANDEDPARTLIST;
-{ Using PSTWRITER 16.6.0 d001Jul-23-2019 at 13:01:43 }
+{ Using PSTWRITER 16.6.0 d001Jul-24-2019 at 11:08:42 }
 DIRECTIVES
  PST_VERSION='PST_HDL_CENTRIC_VERSION_0';
  ROOT_DRAWING='MANETIC';
@@ -44,16 +44,6 @@ SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS40099@DISCRETE.CAP NP.NORMAL(CHIPS)':
  C_PATH='@manetic.schematic1(sch_1):ins40099@discrete.\cap np.normal\(chips)',
  P_PATH='@manetic.schematic1(sch_1):page2_ins40099@discrete.\cap np.normal\(chips)',
- PRIM_FILE='.\pstchip.dat',
- SECTION='';
-
-PART_NAME
- C16 'CAP POL_C0603_10UF/10V':;
-
-SECTION_NUMBER 1
- '@MANETIC.SCHEMATIC1(SCH_1):INS38042@DISCRETE.CAP POL.NORMAL(CHIPS)':
- C_PATH='@manetic.schematic1(sch_1):ins38042@discrete.\cap pol.normal\(chips)',
- P_PATH='@manetic.schematic1(sch_1):page3_ins38042@discrete.\cap pol.normal\(chips)',
  PRIM_FILE='.\pstchip.dat',
  SECTION='';
 
@@ -108,16 +98,6 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C26 'CAP NP_C0402_NC':;
-
-SECTION_NUMBER 1
- '@MANETIC.SCHEMATIC1(SCH_1):INS36120@DISCRETE.CAP NP.NORMAL(CHIPS)':
- C_PATH='@manetic.schematic1(sch_1):ins36120@discrete.\cap np.normal\(chips)',
- P_PATH='@manetic.schematic1(sch_1):page3_ins36120@discrete.\cap np.normal\(chips)',
- PRIM_FILE='.\pstchip.dat',
- SECTION='';
-
-PART_NAME
  C27 'CAP NP_C0402_47P':;
 
 SECTION_NUMBER 1
@@ -148,7 +128,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C3 'CAP NP_C0603_10UF/10V':;
+ C3 'CAP NP_C0603_0.1UF/10V':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS526@DISCRETE.CAP NP.NORMAL(CHIPS)':
@@ -258,7 +238,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C40 'CAP NP_C0603_0.1UF':;
+ C40 'CAP NP_C0402_0.1UF':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS37038@DISCRETE.CAP NP.NORMAL(CHIPS)':
@@ -268,7 +248,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C41 'CAP NP_C0603_0.1UF':;
+ C41 'CAP NP_C0402_0.1UF':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS37118@DISCRETE.CAP NP.NORMAL(CHIPS)':
@@ -278,7 +258,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C42 'CAP NP_C0603_0.1UF':;
+ C42 'CAP NP_C0402_0.1UF':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS37166@DISCRETE.CAP NP.NORMAL(CHIPS)':
@@ -298,7 +278,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C44 'CAP NP_C0603_0.1UF':;
+ C44 'CAP NP_C0402_0.1UF':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS37322@DISCRETE.CAP NP.NORMAL(CHIPS)':
@@ -328,7 +308,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C47 'CAP NP_C0603_0.1UF':;
+ C47 'CAP NP_C0402_0.1UF':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS37494@DISCRETE.CAP NP.NORMAL(CHIPS)':
@@ -348,17 +328,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- C49 'CAP NP_C0603_10UF':;
-
-SECTION_NUMBER 1
- '@MANETIC.SCHEMATIC1(SCH_1):INS37768@DISCRETE.CAP NP.NORMAL(CHIPS)':
- C_PATH='@manetic.schematic1(sch_1):ins37768@discrete.\cap np.normal\(chips)',
- P_PATH='@manetic.schematic1(sch_1):page3_ins37768@discrete.\cap np.normal\(chips)',
- PRIM_FILE='.\pstchip.dat',
- SECTION='';
-
-PART_NAME
- C50 'CAP NP_C0603_0.1UF':;
+ C50 'CAP NP_C0402_0.1UF':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS37784@DISCRETE.CAP NP.NORMAL(CHIPS)':
@@ -454,16 +424,6 @@ SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS3435@CONNECTOR.CON8.NORMAL(CHIPS)':
  C_PATH='@manetic.schematic1(sch_1):ins3435@connector.\con8.normal\(chips)',
  P_PATH='@manetic.schematic1(sch_1):page5_ins3435@connector.\con8.normal\(chips)',
- PRIM_FILE='.\pstchip.dat',
- SECTION='';
-
-PART_NAME
- J2 'CON1_ANT_HOLE_CON1':;
-
-SECTION_NUMBER 1
- '@MANETIC.SCHEMATIC1(SCH_1):INS36908@CONNECTOR.CON1.NORMAL(CHIPS)':
- C_PATH='@manetic.schematic1(sch_1):ins36908@connector.\con1.normal\(chips)',
- P_PATH='@manetic.schematic1(sch_1):page3_ins36908@connector.\con1.normal\(chips)',
  PRIM_FILE='.\pstchip.dat',
  SECTION='';
 
@@ -568,7 +528,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- L5 'INDUCTOR_R0603_0':;
+ L5 'INDUCTOR_R0402_0':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS36412@DISCRETE.INDUCTOR.NORMAL(CHIPS)':
@@ -614,26 +574,6 @@ SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS1418@DISCRETE.R.NORMAL(CHIPS)':
  C_PATH='@manetic.schematic1(sch_1):ins1418@discrete.\r.normal\(chips)',
  P_PATH='@manetic.schematic1(sch_1):page5_ins1418@discrete.\r.normal\(chips)',
- PRIM_FILE='.\pstchip.dat',
- SECTION='';
-
-PART_NAME
- R10 'RESISTOR_R0603_10K/NC':;
-
-SECTION_NUMBER 1
- '@MANETIC.SCHEMATIC1(SCH_1):INS37898@DISCRETE.RESISTOR.NORMAL(CHIPS)':
- C_PATH='@manetic.schematic1(sch_1):ins37898@discrete.\resistor.normal\(chips)',
- P_PATH='@manetic.schematic1(sch_1):page3_ins37898@discrete.\resistor.normal\(chips)',
- PRIM_FILE='.\pstchip.dat',
- SECTION='';
-
-PART_NAME
- R11 'RESISTOR_R0603_10K/NC':;
-
-SECTION_NUMBER 1
- '@MANETIC.SCHEMATIC1(SCH_1):INS37928@DISCRETE.RESISTOR.NORMAL(CHIPS)':
- C_PATH='@manetic.schematic1(sch_1):ins37928@discrete.\resistor.normal\(chips)',
- P_PATH='@manetic.schematic1(sch_1):page3_ins37928@discrete.\resistor.normal\(chips)',
  PRIM_FILE='.\pstchip.dat',
  SECTION='';
 
@@ -748,7 +688,7 @@ SECTION_NUMBER 1
  SECTION='';
 
 PART_NAME
- R9 'RESISTOR_R0603_10K':;
+ R9 'RESISTOR_R0402_10K':;
 
 SECTION_NUMBER 1
  '@MANETIC.SCHEMATIC1(SCH_1):INS37610@DISCRETE.RESISTOR.NORMAL(CHIPS)':
