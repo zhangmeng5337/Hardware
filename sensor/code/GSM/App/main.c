@@ -3,29 +3,28 @@
 #include "stm8l15x_flash.h"
 #include "bsp.h"
 #include "stm8l15x_it.h"
-
-
-
-void delay_ms(u16 num)//不是很精确
-{
-  u8 i = 0;
-  while(num--)
-  {
-    for (i=0; i<100; i++);
-  }
-}
+#include "GSM.h"
+#include "Protocal.h"
 
 
 
 
 
+
+uint32_t tick = 0;
 
 void main(void)
 {
 
   HardwareInit();
+  //test();
   while(1)
   {
+    
+    delay_ms(1000);
+    tick ++;
+  SIMCOM_Register_Network();
+  module_process(); 
 
   }
 }
