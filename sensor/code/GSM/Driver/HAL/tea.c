@@ -1,6 +1,4 @@
-/*
-    XXTEA，又称Corrected Block TEA，是XTEA的升级版，设计者是Roger Needham, David Wheeler
-*/
+ 
 #include <stdio.h>
 #include "tea.h"
 
@@ -37,8 +35,8 @@ void btea_encrypt( unsigned char* buf, unsigned char* key ,unsigned char len)
     unsigned long *k=(unsigned long *)key;
     unsigned long z = v[n - 1],y = v[0],sum = 0,e ;
     unsigned char p,q ;
-    // Coding Part 
-    
+
+     
     q = S_LOOPTIME + 52 / n ;
     while ( q-- > 0 )
     {
@@ -52,21 +50,21 @@ void btea_encrypt( unsigned char* buf, unsigned char* key ,unsigned char len)
     }
 }
 
-
 /*
 *key  maybe 128bit =16Bytes.
 *buf  maybe BLOCK_SIZE
 inbuf == outbuf == buf
 */
 
+
 void btea_decrpyt( unsigned char* buf, unsigned char* key ,unsigned char len)
 {
     unsigned char n=len/4;
+
     unsigned long *v=(unsigned long *)buf;
     unsigned long *k=(unsigned long *)key;
     unsigned long z = v[n - 1],y = v[0],sum = 0,e ;
     unsigned char  p,q ;
-    
     //Decoding Part...
     q = S_LOOPTIME + 52 / n ;
     sum = q * DELTA ;
@@ -81,4 +79,5 @@ void btea_decrpyt( unsigned char* buf, unsigned char* key ,unsigned char len)
         sum -= DELTA ;
     }
 }
+
 
