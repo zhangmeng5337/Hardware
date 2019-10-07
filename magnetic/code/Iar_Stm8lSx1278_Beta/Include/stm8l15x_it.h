@@ -23,8 +23,8 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm8l15x.h"
-
-extern unsigned char UsartReceiveData[128], usart_i, UsartReceiveFlag, RtcWakeUp, CadDoneFlag, sleep_time_count, Tim3_Flag, SleepModeFlag, ExitInterFlag;
+#include "uart1.h"
+extern unsigned char UsartReceiveData[BUFFERSIZE], usart_i, UsartReceiveFlag, RtcWakeUp, CadDoneFlag, sleep_time_count, Tim3_Flag, SleepModeFlag, ExitInterFlag;
 
 //参数配置
 /*参数1*/
