@@ -9,6 +9,7 @@
 
 #define CHECKSUM_INDEX   0x05
 #define SENSOR_FACTOR	 3.5/70
+#define VOLTAGE_FACTOR	50
 typedef struct{
   unsigned char id[2];
 
@@ -21,7 +22,7 @@ typedef struct{
   float deepth_calibration;
   float Warn_Thres;
   float vbatf;
-  float deep;
+  float deep_f;
   unsigned char flow[4];
   unsigned char flow_status;
 }Data_Stru;
