@@ -53,6 +53,7 @@ void CMT2300_Init(void);
 void loop_Tx(unsigned char *str,unsigned char len);
 unsigned char loop_Rx(unsigned char *getstr);
 void setup_Rx(void);
+void Gpio_IRQHandler(uint8_t u8Param);//key inttrupt call back function
 #endif /* __MAIN_H__ */
 
 /******************* (C) COPYRIGHT 2011 STMicroelectronics *****END OF FILE****/
