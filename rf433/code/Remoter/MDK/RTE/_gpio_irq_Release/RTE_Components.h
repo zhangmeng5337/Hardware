@@ -3,7 +3,7 @@
  * Auto generated Run-Time-Environment Component Configuration File
  *      *** Do not modify ! ***
  *
- * Project: 'gpio_irq' 
+ * Project: 'remoter' 
  * Target:  'gpio_irq_Release' 
  */
 
