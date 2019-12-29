@@ -328,24 +328,22 @@ unsigned char vehicle_detect()
        
 
 }
-
+volatile unsigned char func;
 void vehicle_process()
 {
-	unsigned char func;
+	
 	if((HAL_GetTick()-sample_time_start)>=SAMPLE_TIME)
 	{
 		sample_time_start = HAL_GetTick();
 		BaseLineProcess();
 		magnetic.index++;
-		//vehicle_detect();	
-		//BaseLineProcess();
 		if(magnetic.index >= BUFFERSIZE)
 			magnetic.index = 0;	
 	}
 
 	if(magnetic.Car_Flag == 1)
 	{
-	magnetic.Car_Flag = 0;	
+	  magnetic.Car_Flag = 0;	
     tx_start_flag = 1;
 		
 	}
