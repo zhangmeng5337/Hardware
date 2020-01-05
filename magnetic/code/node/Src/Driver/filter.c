@@ -4,11 +4,11 @@
 #include "Node_Protocol.h"
 //#include "stm32l4xx_hal.h"
 //#include "stm32l4xx_hal.h"
-static magnetic_str magnetic;
+ magnetic_str magnetic;
 uint32_t MIN_PERIOD=1500;
-float MAX_THRES=35;//最大阈值
-float MIN_THRES=15;
-float MAX_ERROR = 20;
+float MAX_THRES=45;//最大阈值
+float MIN_THRES=5;
+float MAX_ERROR = 30;
  extern  short int ManeticBuffer[3];
  extern MagData_t dataMd;
 extern DataPack_stru DataPack;
@@ -152,7 +152,7 @@ void BaseLineTrace()
 	  unsigned char index_tmp;
 	  index_tmp = getIndex();
 
-	if(magnetic.detect_flag == 1|magnetic.noupdate==1)//x direction trance start
+	if(magnetic.base_line_update )//x direction trance start
 	{
 	
 
@@ -204,15 +204,19 @@ unsigned char vehicle_detect()
 				if(magnetic.elapseTime>= MIN_PERIOD)//检测有车时间超过最小周期，避免同一辆车未离开情况
 				{
 				  magnetic.detect_flag = 0;	
-					if(magnetic.noupdate == 1)
+					if(magnetic.noupdate )
 					{
 						magnetic.noupdate = 0;
 					    magnetic.Car_Flag = 0;
+						car_flag_tmp = 0;
+						repeat_flag = 0;
+						magnetic.base_line_update =0;
 					}
 					else
 					{
 						magnetic.Car_Flag = 1;
-
+						if(magnetic.noupdate == 0)
+							magnetic.count = magnetic.count + 1;
 					}
 
 					magnetic.sTime = HAL_GetTick();
@@ -220,22 +224,15 @@ unsigned char vehicle_detect()
 					res = 1;
 					
 			    }
-				else if(magnetic.elapseTime>= 300)
+				else if(magnetic.elapseTime>= 1000)
 				{ 
 				    magnetic.detect_flag = 0;
-					if(magnetic.noupdate == 1)
-					{
-						magnetic.noupdate = 0;
-					    magnetic.Car_Flag = 0;
-					}		
-          else
+					if(magnetic.noupdate == 0)
           {
-						magnetic.noupdate = 1;
+						  magnetic.noupdate = 1;
 					    magnetic.Car_Flag = 1;					
 					}						
-					
-					 // magnetic.noupdate = 1;
-					  //magnetic.Car_Flag = 1;//同一辆车未离开
+					magnetic.sTime = HAL_GetTick();
 					  res = 1;
 				}
 			}			
@@ -244,46 +241,49 @@ unsigned char vehicle_detect()
 			res = 0;
 	}
 
-	if(magnetic.Car_Flag == 1 && magnetic.noupdate == 0)//车停在地磁上方
-	{
-		car_flag_tmp = 1;
-		stime_tmp = HAL_GetTick();
-		if(magnetic.noupdate == 0)
-			magnetic.count = magnetic.count + 1;
-		else 
-				;//magnetic.noupdate = 0;
+    if(magnetic.Car_Flag == 1)
+    {
+		
+			if( magnetic.noupdate == 1)
+				magnetic.base_line_update = 1;	
+			else if(magnetic.noupdate == 0)
+			{
+					if(magnetic.base_line_update !=2)
+					{	
+						stime_tmp = HAL_GetTick();
+						magnetic.base_line_update = 2;
+					}						
+			}
+
 	}
 
-	if(car_flag_tmp == 1)//车停在地磁上方
+	if(magnetic.base_line_update == 2)//车停在地磁上方
 	{	
 		etime_tmp=HAL_GetTick() - stime_tmp;
-		if((etime_tmp<= MIN_PERIOD)&&etime_tmp>1500)//检测有车时间超过最小周期，避免同一辆车未离开情况
+		if((etime_tmp<= MIN_PERIOD)&&etime_tmp>1000)//检测有车时间超过最小周期，避免同一辆车未离开情况
 		{
-			error_tmp22 = magnetic.M[Z_DIR][magnetic.index]-magnetic.B[Z_DIR][magnetic.index];
-			if((error_tmp22)>MAX_ERROR)
+		  
+			error_tmp22 = magnetic.M[Z_DIR][magnetic.index]-magnetic.B[Z_DIR][magnetic.index];				
+			if(fabs(error_tmp22)>MAX_ERROR)
 			{
-			  if(repeat_flag==0)
-			  {
-				  magnetic.noupdate = 1;//同一辆车未离开
-				  magnetic.Car_Flag =1;
-				  repeat_flag = 1;
-				  //magnetic.Car_Flag = 1;
-
-			  }
+				    magnetic.Car_Flag =1;
+				    magnetic.noupdate = 2;//同一辆车未离开
+						magnetic.base_line_update =1;	
+						repeat_flag = 0;					
 			}
 			else
-			{
-        
-				//magnetic.noupdate = 0;//
+			{      
 				repeat_flag = 0;
 			
 			}
 
 		}
-		if(etime_tmp>= 2*MIN_PERIOD)
+		if(etime_tmp>= 2*MIN_PERIOD||magnetic.noupdate == 2)
 		{	
 			car_flag_tmp = 0;
 			repeat_flag = 0;
+			if(magnetic.base_line_update==2&&magnetic.noupdate == 0)
+			magnetic.base_line_update =0;
 
 			}
 	
