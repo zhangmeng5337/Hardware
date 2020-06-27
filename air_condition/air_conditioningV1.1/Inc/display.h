@@ -36,6 +36,6 @@ void display_off(void);
 void display_dat_deal(float dat,unsigned char *header_code,unsigned char dattypes);
 void display_proc(unsigned char flag);
 void init_seg(void);
-
+void display_menu(unsigned char number);
 #endif
 

@@ -130,7 +130,7 @@ void SetKeyNum()
 }
 key_stru * key_process()
 {
-    key_stru *KeyStatus2;
+   // key_stru *KeyStatus2;
 	key_scan();
 	return &key;
 }
@@ -144,4 +144,5 @@ GPIO_PinState get_key_level(unsigned char keyNo)
    return HAL_GPIO_ReadPin(KEY3_GPIO_Port, KEY3_Pin);
   else if(keyNo == 4)
    return HAL_GPIO_ReadPin(KEY4_GPIO_Port, KEY4_Pin);
+	return 0;
 }

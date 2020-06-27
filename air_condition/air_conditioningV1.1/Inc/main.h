@@ -70,6 +70,7 @@ void Error_Handler(void);
 #define led_ctrl1_GPIO_Port GPIOC
 #define KEY2_Pin GPIO_PIN_15
 #define KEY2_GPIO_Port GPIOC
+#define KEY2_EXTI_IRQn EXTI15_10_IRQn
 #define CTR_OUT4_Pin GPIO_PIN_0
 #define CTR_OUT4_GPIO_Port GPIOC
 #define CTR_OUT1_Pin GPIO_PIN_1

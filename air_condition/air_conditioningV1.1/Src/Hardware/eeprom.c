@@ -11,7 +11,7 @@
 #include "main.h"
 #include "EEPROM.h"
 
-static FLASH_EraseInitTypeDef EraseInitStruct;
+//static FLASH_EraseInitTypeDef EraseInitStruct;
 uint32_t Address = FLASH_USER_START_ADDR, PAGEError = 0;
 
 uint32_t mcuID[3];
@@ -30,11 +30,13 @@ output:no
 void flash_init()
 {
 	/* Fill EraseInit structure*/
-//	  HAL_FLASH_Unlock();
-//		EraseInitStruct.TypeErase   = FLASH_TYPEERASE_SECTORS;
-//		EraseInitStruct.Sector = FLASH_USER_START_ADDR;
-//		EraseInitStruct.NbSectors     = (FLASH_USER_END_ADDR - FLASH_USER_START_ADDR) / FLASH_PAGE_SIZE;	
-//		HAL_FLASHEx_Erase(&EraseInitStruct, &PAGEError);
+	  FLASH_EraseInitTypeDef  EraseInitStruct;
+
+	  HAL_FLASH_Unlock();
+		EraseInitStruct.TypeErase   = FLASH_PROC_PAGEERASE;
+		EraseInitStruct.PageAddress = FLASH_USER_START_ADDR;
+		EraseInitStruct.NbPages     = (FLASH_USER_END_ADDR - FLASH_USER_START_ADDR) / FLASH_PAGE_SIZE;	
+		HAL_FLASHEx_Erase(&EraseInitStruct, &PAGEError);
 }
 
 

@@ -83,8 +83,8 @@ extern unsigned char Receive_data[UART1_BUFFER_SIZE],Receive_data_temp[UART1_BUF
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-	u8 i,j;
-	float t=0;
+//	u8 i,j;
+//	float t=0;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -120,89 +120,6 @@ int main(void)
 	LCD_Init();//LCD初始化
 	LCD_Fill(0,0,LCD_W,LCD_H,BLACK);
 
-	//xianshi(); //显示信息
-	 //LCD_DrawPoint(10,0);
-	//  LCD_Fill(10,0,319,10,DARKBLUE);
-	unsigned int index;
-	index = 5;
-//	showhanzi16X16(index,18,0,LIGHTBLUE);	
-//	showhanzi16X16(index+3+24,18,1,LIGHTBLUE);	
-//		showhanzi16X16(index+3+24*4,18,2,LIGHTBLUE);	
-//	showhanzi16X16(index+3+24*5,18,3,LIGHTBLUE);
-//	showhanzi16X16(index+24*8+3,18,4,LIGHTBLUE);	
-//	showhanzi16X16(index+24*9+3,18,5,LIGHTBLUE);
-//showhanzi(0+32*0,62+3+20,0,LIGHTBLUE);	
-//showhanzi(0+32*1,62+3+20,1,LIGHTBLUE);	
-//showhanzi(0+32*0,62+3+32+20,2,LIGHTBLUE);
-//showhanzi(0+32*1,62+3+32+20,3,LIGHTBLUE);
-
-//showhanzi(index+32*5+3,62+3+20,4,LIGHTBLUE);	
-//showhanzi(index+32*6+3,62+3+20,5,LIGHTBLUE);	
-//showhanzi(index+32*5+3,62+3+32+20,2,LIGHTBLUE);
-//showhanzi(index+32*6+3,62+3+32+20,3,LIGHTBLUE);
-
-//	showhanzi16X16(0,180+3,4,LIGHTBLUE);	
-//	showhanzi16X16(0,180+3+24,5,LIGHTBLUE);
-
-//	//LCD_ShowNum(index+24*10+3,18,19,2,LIGHTBLUE);
-//	//LCD_ShowString(14*10+3,36,"LCD_W:",LIGHTBLUE);
-//	LCD_DrawLine(0, 60,320, 60);//****************************
-//	LCD_DrawLine(0, 61,320, 61);
-//	LCD_DrawLine(0, 62,320, 62);	
-//	LCD_DrawLine(0, 180,320, 180);//******************************
-//	LCD_DrawLine(0, 181,320, 181);
-//	LCD_DrawLine(0, 182,320, 182);
-	//showimage(); //显示40*40图片
-
-	LCD_ShowChinese(index,18,"风速",LIGHTBLUE,BLACK,24,0);
-	LCD_ShowChinese(index+24*3,18,"定速",LIGHTBLUE,BLACK,24,0);
-	LCD_ShowChinese(index+24*7,18,"水温",LIGHTBLUE,BLACK,24,0);
-	LCD_ShowIntNum(index+24*10,14,26,2,LIGHTBLUE,BLACK,32);
-	LCD_ShowChinese(index+24*11+10,14,"℃",LIGHTBLUE,BLACK,32,0);
-
-	LCD_ShowChinese(index,62+23,"设定",LIGHTBLUE,BLACK,32,0);
-	LCD_ShowChinese(index,62+23+32*1,"温度",LIGHTBLUE,BLACK,32,0);
-	LCD_ShowIntNum(index+24*3,62+42,26,2,YELLOW,BLACK,32);
-	LCD_ShowChinese(index+24*4+12,62+42,"℃",YELLOW,BLACK,32,0);
-
-	LCD_ShowChinese(index+32*5,62+23,"当前",LIGHTBLUE,BLACK,32,0);
-	LCD_ShowChinese(index+32*5,62+23+32*1,"温度",LIGHTBLUE,BLACK,32,0);
-	LCD_ShowIntNum(index+24*10,62+42,26,2,YELLOW,BLACK,32);
-	LCD_ShowChinese(index+24*11+10,62+42,"℃",YELLOW,BLACK,32,0);
-
-	LCD_ShowChinese(index+10,183+10,"模式",LIGHTBLUE,BLACK,24,0);
-	LCD_ShowChinese(index+10+24*3,183+10,"定速",LIGHTBLUE,BLACK,24,0);
-	LCD_ShowChinese(index+24*7,183+10,"定时开",LIGHTBLUE,BLACK,24,0);
-	LCD_ShowIntNum(index+24*10,183+10,26,2,LIGHTBLUE,BLACK,32);
-	LCD_ShowChinese(index+24*11+10,183+10,"℃",LIGHTBLUE,BLACK,32,0);
-
-	LCD_DrawLine(0,60,320,0,YELLOW);//**************************************
-	LCD_DrawLine(0,61,320,0,YELLOW);
-	LCD_DrawLine(0,62,320,0,YELLOW);
-	
-	LCD_DrawLine(0,180,320,0,YELLOW);//***************************************
-	LCD_DrawLine(0,181,320,0,YELLOW);
-	LCD_DrawLine(0,182,320,0,YELLOW);		
-  
-	
-	
-//		LCD_ShowChinese(0,0,"中景园电子",RED,WHITE,32,0);
-//		LCD_ShowString(0,40,"LCD_W:",RED,WHITE,16,0);
-//		LCD_ShowIntNum(48,40,LCD_W,3,RED,WHITE,24);
-//		LCD_ShowString(80,40,"LCD_H:",RED,WHITE,16,0);
-//		LCD_ShowIntNum(128,40,LCD_H,3,RED,WHITE,16);
-//		LCD_ShowString(80,40,"LCD_H:",RED,WHITE,16,0);
-//		LCD_ShowString(0,70,"Increaseing Nun:",RED,WHITE,16,0);
-//		LCD_ShowFloatNum1(128,70,t,4,RED,WHITE,16);
-//		t+=0.11;
-//		for(j=0;j<5;j++)
-//		{
-//			for(i=0;i<6;i++)
-//			{
-//				LCD_ShowPicture(40*i,120+j*40,40,40,gImage_1);
-//			}
-//		}
-//	
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -212,7 +129,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-		//run_process();
+		
+		run_process();
   }
   /* USER CODE END 3 */
 }
@@ -292,15 +210,16 @@ static void MX_ADC1_Init(void)
   }
   /** Configure Regular Channel 
   */
-  sConfig.Channel = ADC_CHANNEL_1;
+  sConfig.Channel = ADC_CHANNEL_8;
   sConfig.Rank = ADC_REGULAR_RANK_1;
-  sConfig.SamplingTime = ADC_SAMPLETIME_55CYCLES_5;
+  sConfig.SamplingTime = ADC_SAMPLETIME_13CYCLES_5;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
     Error_Handler();
   }
   /** Configure Regular Channel 
   */
+  sConfig.Channel = ADC_CHANNEL_1;
   sConfig.Rank = ADC_REGULAR_RANK_2;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
@@ -308,7 +227,7 @@ static void MX_ADC1_Init(void)
   }
   /** Configure Regular Channel 
   */
-  sConfig.Channel = ADC_CHANNEL_4;
+  sConfig.Channel = ADC_CHANNEL_2;
   sConfig.Rank = ADC_REGULAR_RANK_3;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
@@ -316,7 +235,7 @@ static void MX_ADC1_Init(void)
   }
   /** Configure Regular Channel 
   */
-  sConfig.Channel = ADC_CHANNEL_1;
+  sConfig.Channel = ADC_CHANNEL_3;
   sConfig.Rank = ADC_REGULAR_RANK_4;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
@@ -324,7 +243,7 @@ static void MX_ADC1_Init(void)
   }
   /** Configure Regular Channel 
   */
-  sConfig.Channel = ADC_CHANNEL_5;
+  sConfig.Channel = ADC_CHANNEL_4;
   sConfig.Rank = ADC_REGULAR_RANK_5;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
@@ -332,7 +251,7 @@ static void MX_ADC1_Init(void)
   }
   /** Configure Regular Channel 
   */
-  sConfig.Channel = ADC_CHANNEL_8;
+  sConfig.Channel = ADC_CHANNEL_5;
   sConfig.Rank = ADC_REGULAR_RANK_6;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
@@ -526,6 +445,9 @@ static void MX_GPIO_Init(void)
 
   HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
 }
 

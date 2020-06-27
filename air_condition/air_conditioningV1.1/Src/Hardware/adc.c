@@ -30,7 +30,7 @@ void Get_Adc(uint32_t ch)
 //返回值:通道ch的times次转换结果平均值
 
 adc_io_str adc_io;
-
+float tmp;
 void Get_Adc_Average(unsigned char times)
 {
     #define adc_count 7
@@ -44,9 +44,10 @@ void Get_Adc_Average(unsigned char times)
 
 	for(i=0;i<times;i++)
 	{                               //开启ADC
-		//Get_Adc( ch);
+		HAL_ADCEx_Calibration_Start(&hadc1);
 		for(t=0;t<adc_count;t++)
-		{;
+		{
+			
 			HAL_ADC_Start(&hadc1);
 			HAL_ADC_PollForConversion(&hadc1,0xffff);
 			temp_val = HAL_ADC_GetValue(&hadc1); 			
@@ -55,21 +56,21 @@ void Get_Adc_Average(unsigned char times)
 				adcBuf[t] = 0;
 		}
 	}
-	//	HAL_ADC_Stop(&hadc1);
+		HAL_ADC_Stop(&hadc1);
 	for(t=0;t<adc_count;t++)
 	{		
 		adcBuf[t]=adcBuf[t]/times;
 	}
-
-	for(t=0;t<(adc_count-1);t++)//基于内部参考电压补偿
-	{		
-		adcBuf[t]=adcBuf[t]+(uint32_t)(2.75*adcBuf[adc_count-1]-4095);
-	}
+  tmp = 1.2*4095/adcBuf[6];
+//	for(t=0;t<(adc_count-1);t++)//基于内部参考电压补偿
+//	{		
+//		adcBuf[t]=adcBuf[t]+(uint32_t)(1.2*4095/adcBuf[6]*adcBuf[adc_count-1]-4095);
+//	}
 
 
 	for(t=1;t<(adc_count-1);t++)
 	{
-			adc_io.adc_result[t-1]=(float)(get_sensor_restult(adcBuf[t],TEMPERATURE,adc_io.adc_result[1]));
+			adc_io.adc_result[t]=(float)(get_sensor_restult(adcBuf[t],TEMPERATURE,adc_io.adc_result[1]));
 		//else
 			//adc_io.adc_result[t]=(float)(get_temperature(adcBuf[t],TEMPERATURE,adc_io.adc_result[1]));			
 	}
@@ -118,7 +119,7 @@ float num_to_temperature(u8 num,u8 types)
 		}
     else
 		{
-			data = 5.0*num;
+			data = 5.0*num+20;
 		}
     return data;
 }
@@ -156,7 +157,7 @@ float get_sensor_restult(uint16_t data,unsigned char SensorTypes,float env_tempe
 
 	}
 
-		
+		return 0;
 }
 
 unsigned int adc_process()

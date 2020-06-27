@@ -9,7 +9,7 @@
 //typedef unsigned int u16;
 
 typedef struct{
-	float adc_result[5];
+	float adc_result[7];
 	unsigned char io_status;
     unsigned int fault_status;
 }adc_io_str;

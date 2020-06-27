@@ -39,14 +39,14 @@
 #define COLD             2
 #define HOT              3
 #define COLD_HUM_COLD    4
-#define COLD_HUM_HUM     5
-#define FAST_COLD        6
-#define FAST_COLD_HUM    7
-#define RECYCLE_DISPLAY  8
+//#define COLD_HUM_HUM     5
+#define FAST_COLD        5
+//#define FAST_COLD_HUM    7
+#define RECYCLE_DISPLAY  6
 
 
 #define FAN_RUN_TIME       2000
-#define TX_COMMAND_TIME    60*1000
+#define TX_COMMAND_TIME    6*1000
 
 
 typedef struct {
@@ -57,6 +57,7 @@ typedef struct {
   float equip_env_temper;
   float machine_air_temper;
   float target_wind_temper;
+  float water_temper;
   unsigned int  speed;
   unsigned int  current;
   float humid[2];

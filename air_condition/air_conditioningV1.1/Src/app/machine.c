@@ -3,7 +3,7 @@ extern UART_HandleTypeDef huart1;
 unsigned char Receive_data[UART1_BUFFER_SIZE],Receive_data_temp[UART1_BUFFER_SIZE];
 unsigned char  Uart1_Receive_flag;
 unsigned char inByte,temp;
-static unsigned char Receive_item;
+
 //本程序是 Arduino 的示例程序，其他 MCU 请移植。
 void Receive_command(unsigned char revdat)
 {
@@ -16,7 +16,7 @@ void Receive_command(unsigned char revdat)
         inByte = revdat;
         if(Receive_data_temp[0]==0xAA)
         {
-            Receive_item=0;
+           ;// Receive_item=0;
         }
         //Receive_data_temp[Receive_item++]=inByte;
         ;
@@ -51,29 +51,48 @@ void TransmitCommand(unsigned int pspeed,unsigned char sw)
    
    tmp = 0xaa;
 	i=0;
-   memcpy(&p[i++],&tmp,1);
+   p[i++] =tmp;
+   
+   //memcpy((p+i),&tmp,1);i++;
    tmp = 0x00;
-   memcpy(&p[i++],&tmp,1);
-   memcpy(&p[i++],&sw);
+   p[i++] =tmp;
+  // memcpy((p+i),&tmp,1);i++;
+	tmp = sw;
+  p[i++] =tmp;
+   //memcpy((p+i),&tmp);i++;
    tmp = (unsigned char)(pspeed&0x00ff);
    tmp2 = tmp;
-   memcpy(&p[i++],&tmp,1);
+   p[i++] =tmp;
+  // memcpy((p+i),&tmp,1);i++;
    tmp = (unsigned char)(pspeed>>8);
-   memcpy(&p[i++],&tmp,1);
+  p[i++] =tmp;
+  // memcpy((p+i),&tmp,1);i++;
    tmp = sw + tmp + tmp2 + 0xaa;
    tmp2 = 0;
-   memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-	memcpy(&p[i++],&tmp2,1);
-   memcpy(&p[i++],&tmp,1); 
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp2;
+	p[i++] =tmp;
+
+   //memcpy((p+i),&tmp2,1);i++;
+/*	memcpy((p+i),&tmp2,1);i++;
+	memcpy((p+i),&tmp2,1);i++;
+	memcpy((p+i),&tmp2,1);i++;
+	memcpy((p+i),&tmp2,1);i++;
+	memcpy((p+i),&tmp2,1);i++;
+	memcpy((p+i),&tmp2,1);i++;
+	memcpy((p+i),&tmp2,1);i++;
+	memcpy((p+i),&tmp2,1);i++;
+   memcpy((p+i),&tmp,1); i++;*/
    tmp = 0x55;
-   memcpy(&p[i++],&tmp,1); 
+   	p[i++] =tmp;
+   //memcpy((p+i),&tmp,1);  i++;
    HAL_UART_Transmit(&huart1, p, 16, 10);
 }
 //串口接收空闲中断
