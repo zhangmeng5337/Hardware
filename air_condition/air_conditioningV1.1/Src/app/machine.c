@@ -44,6 +44,7 @@ void Receive_command(unsigned char revdat)
 	//	HAL_UART_DMAPause(&huart1);
 		//	HAL_UART_Receive_DMA(&huart1,Receive_data_temp,UART1_BUFFER_SIZE);
 }
+uint32_t tx_count;
 void TransmitCommand(unsigned int pspeed,unsigned char sw)
 {
    unsigned char p[16],i;
@@ -67,7 +68,7 @@ void TransmitCommand(unsigned int pspeed,unsigned char sw)
    tmp = (unsigned char)(pspeed>>8);
   p[i++] =tmp;
   // memcpy((p+i),&tmp,1);i++;
-   tmp = sw + tmp + tmp2 + 0xaa;
+   tmp = p[0] +p[1] + p[2] + p[3]+ p[4];
    tmp2 = 0;
 	p[i++] =tmp2;
 	p[i++] =tmp2;
@@ -92,8 +93,9 @@ void TransmitCommand(unsigned int pspeed,unsigned char sw)
    memcpy((p+i),&tmp,1); i++;*/
    tmp = 0x55;
    	p[i++] =tmp;
+		tx_count++;
    //memcpy((p+i),&tmp,1);  i++;
-   HAL_UART_Transmit(&huart1, p, 16, 20);
+   HAL_UART_Transmit(&huart1, p, 16, 200);
 }
 //串口接收空闲中断
 void UsartReceive_IDLE(unsigned char uart_num)
