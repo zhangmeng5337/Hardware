@@ -96,7 +96,7 @@ unsigned char *NbiotFrameBuffer(void)
 void Nbiot_SendData(u8 *buff,u8 len)
 {
 
-        HAL_UART_Transmit(&huart1,buff,len,100);
+        HAL_UART_Transmit(&huart1,buff,len,500);
 
 }
 

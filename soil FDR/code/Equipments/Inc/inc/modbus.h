@@ -37,5 +37,6 @@ void timCallback(void);
 void sensorModbusRate(unsigned int p,unsigned char num);
 unsigned char *modbusBuffer(void);
 unsigned char *modbusFrameStatus(void);
+void RS485_SendData(u8 *buff,u8 len,u8 flag);
 
 #endif

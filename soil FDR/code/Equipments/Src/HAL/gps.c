@@ -127,7 +127,7 @@ unsigned char * parseGpsBuffer()
   }
     if(Save_Data.isUsefull == true)
   {
-    unsigned char *p;    
+    unsigned char p[60];    
     unsigned char len;
     memcpy(p+len,Save_Data.E_W ,2);
     len = len +2;

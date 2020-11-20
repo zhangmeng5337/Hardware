@@ -47,6 +47,9 @@ typedef struct
 unsigned char *ReadRegister(unsigned int p);
 REG_STATUS_stru *readRigsterStatus(void);
 unsigned int uchar2uint(unsigned char *p);
+unsigned int ReadRegisterOffsetAddr(unsigned int p);
+
+void WriteOneRegisterForce(unsigned int p,unsigned int regVal);
 
 
 unsigned char *getRegisterProc(unsigned char p);

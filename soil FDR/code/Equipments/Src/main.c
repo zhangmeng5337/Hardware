@@ -29,6 +29,7 @@
 #include "sensor.h"
 #include "rtc.h"
 #include "register.h"
+#include "Protocol_C.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -55,6 +56,7 @@ UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
 UART_HandleTypeDef huart3;
 UART_HandleTypeDef huart6;
+DMA_HandleTypeDef hdma_uart5_rx;
 DMA_HandleTypeDef hdma_usart1_rx;
 DMA_HandleTypeDef hdma_usart2_rx;
 DMA_HandleTypeDef hdma_usart3_rx;
@@ -74,7 +76,7 @@ static void MX_USART1_UART_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_USART3_UART_Init(void);
 static void MX_USART6_UART_Init(void);
-//static void MX_RTC_Init(void);
+static void MX_RTC_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -83,7 +85,7 @@ static void MX_USART6_UART_Init(void);
 /* USER CODE BEGIN 0 */
 extern loraUart_stru loraUart;
 extern  LORAHW_stru lorahw;
-unsigned char di;
+uint32_t sumtime;
 /* USER CODE END 0 */
 
 /**
@@ -93,7 +95,7 @@ unsigned char di;
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-  unsigned char *p;
+ 
   
   /* USER CODE END 1 */
 
@@ -122,11 +124,13 @@ int main(void)
   MX_USART2_UART_Init();
   MX_USART3_UART_Init();
   MX_USART6_UART_Init();
- 
+  //MX_RTC_Init();
   /* USER CODE BEGIN 2 */
-   RTC_Init();
+   
    LoraUartInit();
    ParamsInit();
+	 RTC_Init();
+   ProctocolInit();
 //	loratestInit();
   loraModuleInit();
 //	if(LORA_TX == 0)
@@ -138,7 +142,7 @@ int main(void)
 			loraUart.receivedFlag1 = 0;
 			 lorahw.mode =TransmitMode;
 			 loraGpioset(&lorahw);
-			 lorahw.mode =ConfigMOde;
+			 //lorahw.mode =TransmitMode;
 		 }
 	}
 
@@ -152,23 +156,9 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+
     /* USER CODE BEGIN 3 */
-		unsigned char buffer[12]={0xc0,00,9,00,00,0,0x64,0,0,0x50,0x64,0x46},i;
-//	if(LORA_TX == 1)
-//	{
-//		LoraTest();	
-//		HAL_Delay(3000);
-//	} 
-//	else 
-//	{
-//			if(loraUart.receivedFlag1 ==1)
-//			{
-//				loraUart.receivedFlag1 = 0;
-//				 LoraTest();
-//			}
-//	}
- di++;
-		//HAL_UART_Transmit(&huart2,&di,1,5);
+		sumtime++;
 	EquipGateway_Process();
   }
   /* USER CODE END 3 */
@@ -280,7 +270,7 @@ static void MX_ADC1_Init(void)
   * @param None
   * @retval None
   */
- void MX_RTC_Init(void)
+static void MX_RTC_Init(void)
 {
 
   /* USER CODE BEGIN RTC_Init 0 */
@@ -313,8 +303,8 @@ static void MX_ADC1_Init(void)
 
   /** Initialize RTC and set the Time and Date 
   */
-  sTime.Hours = 0x14;
-  sTime.Minutes = 0x37;
+  sTime.Hours = 0x0;
+  sTime.Minutes = 0x0;
   sTime.Seconds = 0x0;
   sTime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
   sTime.StoreOperation = RTC_STOREOPERATION_RESET;
@@ -322,10 +312,10 @@ static void MX_ADC1_Init(void)
   {
     Error_Handler();
   }
-  sDate.WeekDay = RTC_WEEKDAY_THURSDAY;
-  sDate.Month = RTC_MONTH_NOVEMBER;
-  sDate.Date = 0x12;
-  sDate.Year = 0x20;
+  sDate.WeekDay = RTC_WEEKDAY_MONDAY;
+  sDate.Month = RTC_MONTH_JANUARY;
+  sDate.Date = 0x1;
+  sDate.Year = 0x0;
 
   if (HAL_RTC_SetDate(&hrtc, &sDate, RTC_FORMAT_BCD) != HAL_OK)
   {
@@ -519,6 +509,9 @@ static void MX_DMA_Init(void)
   __HAL_RCC_DMA1_CLK_ENABLE();
 
   /* DMA interrupt init */
+  /* DMA1_Stream0_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
   /* DMA1_Stream1_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
@@ -572,14 +565,11 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
   /*Configure GPIO pins : CTRL1OUT11_Pin MODE1_Pin MODE2_Pin CTRL1OUT21_Pin */
-  GPIO_InitStruct.Pin = CTRL1OUT11_Pin|CTRL1OUT21_Pin;
+  GPIO_InitStruct.Pin = CTRL1OUT11_Pin|MODE1_Pin|MODE2_Pin|CTRL1OUT21_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-  GPIO_InitStruct.Pin = MODE1_Pin|MODE2_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
   /*Configure GPIO pins : CTRL1OUT31_Pin CTRL2OUT11_Pin */
   GPIO_InitStruct.Pin = CTRL1OUT31_Pin|CTRL2OUT11_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;

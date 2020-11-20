@@ -1,4 +1,6 @@
 #include "rtc.h"
+#include "stdlib.h"
+#include "register.h"
 extern RTC_HandleTypeDef hrtc;
  RTC_STRU rtc_usr;
 
@@ -52,11 +54,11 @@ u8 RTC_Init(void)
     hrtc.Init.OutPutPolarity=RTC_OUTPUT_POLARITY_HIGH;
     hrtc.Init.OutPutType=RTC_OUTPUT_TYPE_OPENDRAIN;
     if(HAL_RTC_Init(&hrtc)!=HAL_OK) return 2;
-     // HAL_RTCEx_BKUPWrite(&hrtc,RTC_BKP_DR0,0X5051);
+    //HAL_RTCEx_BKUPWrite(&hrtc,RTC_BKP_DR0,0X5051);
     if(HAL_RTCEx_BKUPRead(&hrtc,RTC_BKP_DR0)!=0X5050)//是否第一次配置
     { 
-        RTC_Set_Time(0x10,0x47,0,RTC_HOURFORMAT12_AM);	        //设置时间 ,根据实际时间修改
-		    RTC_Set_Date(0x20,0x11,0x13,0x05);		                    //设置日期
+        RTC_Set_Time(0x16,0x36,0,RTC_HOURFORMAT12_AM);	        //设置时间 ,根据实际时间修改
+		    RTC_Set_Date(0x20,0x11,0x19,0x04);		                    //设置日期
         HAL_RTCEx_BKUPWrite(&hrtc,RTC_BKP_DR0,0X5050);//标记已经初始化过了
   			HAL_RTC_GetTime(&hrtc, &stimestructure, RTC_FORMAT_BCD);
 	      HAL_RTC_GetDate(&hrtc, &sdatestructure, RTC_FORMAT_BCD);
@@ -67,6 +69,45 @@ u8 RTC_Init(void)
         HAL_RTCEx_BKUPWrite(&hrtc,RTC_BKP_DR5,sdatestructure.Month);//标记已经初始化过了
         HAL_RTCEx_BKUPWrite(&hrtc,RTC_BKP_DR6,sdatestructure.Date);//标记已经初始化过了
     }
+    unsigned char *p;
+	p = ReadRegister(0xf001);
+	if(p[1] == 0x01)
+	{
+	    p = ReadRegister(0xf002);
+		 // q[0] = p[0];
+		  //q[1] = p[1];		
+		  rtc_usr.wakeup_period = p[0];
+		  rtc_usr.wakeup_period = rtc_usr.wakeup_period<<8;
+		  rtc_usr.wakeup_period = rtc_usr.wakeup_period + p[1];
+      rtc_usr.wakeup_period = rtc_usr.wakeup_period*60;
+		 // q[0] = (unsigned char)(rtc_usr.wakeup_period>>8);
+		  //q[1] = (unsigned char)(rtc_usr.wakeup_period);	
+	    SetWakeUp(p);
+//		if (HAL_RTCEx_SetWakeUpTimer_IT(&hrtc, 1, RTC_WAKEUPCLOCK_CK_SPRE_17BITS) != HAL_OK)
+//		 {
+//		   Error_Handler();
+//		 }
+
+	}
+	else if(p[1] == 0x02)
+		{
+			p = ReadRegister(0xf003);
+		  //q[0] = p[0];
+		  //q[1] = p[1];
+			rtc_usr.wakeup_period = p[0];
+			rtc_usr.wakeup_period = rtc_usr.wakeup_period<<8;
+			rtc_usr.wakeup_period = rtc_usr.wakeup_period + p[1];
+      rtc_usr.wakeup_period = rtc_usr.wakeup_period*60;
+			//q[0] = (unsigned char)(rtc_usr.wakeup_period>>8);
+		  //q[1] = (unsigned char)(rtc_usr.wakeup_period);	
+	    SetWakeUp(p);
+//			if (HAL_RTCEx_SetWakeUpTimer_IT(&hrtc, 1, RTC_WAKEUPCLOCK_CK_SPRE_17BITS) != HAL_OK)
+//			 {
+//			   Error_Handler();
+//			 }
+		
+		}
+
     return 0;
 }
 
@@ -164,7 +205,8 @@ void SetWakeUp(unsigned char *p)
 {
   // RTC_HandleTypeDef hrtc;
    unsigned int WakeUpCounter;
-   WakeUpCounter = ((u16)(p[0]))<<8+p[1];
+   WakeUpCounter = ((u16)(p[0]))<<8;
+   WakeUpCounter = WakeUpCounter +p[1];	
    WakeUpCounter = WakeUpCounter*60;   
    HAL_RTCEx_SetWakeUpTimer_IT(&hrtc, WakeUpCounter, RTC_WAKEUPCLOCK_CK_SPRE_16BITS);
 
@@ -195,19 +237,21 @@ void  setRtc(unsigned char* p,unsigned char item)
 	 
 
 }
-unsigned char *getRTC()
+void getRTC()
 {
-    unsigned char *p;
-		
+    unsigned char p[6],i;
+
 	HAL_RTC_GetTime(&hrtc, &stimestructure, RTC_FORMAT_BCD);
-	HAL_RTC_GetDate(&hrtc, &sdatestructure, RTC_FORMAT_BCD); 
-	*p++ = sdatestructure.Year;
-	*p++ = sdatestructure.Month;
-	*p++ = sdatestructure.Date;
-	*p++ = stimestructure.Hours;
-	*p++ = stimestructure.Minutes;
-	*p++ = stimestructure.Seconds;
-	return p;
+	HAL_RTC_GetDate(&hrtc, &sdatestructure, RTC_FORMAT_BCD);
+ i = 0;	
+	 p[i++] = sdatestructure.Year;
+	p[i++] = sdatestructure.Month;
+	p[i++] = sdatestructure.Date;
+	p[i++] = stimestructure.Hours;
+	p[i++] = stimestructure.Minutes;
+	p[i++] = stimestructure.Seconds;
+	WriteRegisteSet(0x1100,p,6);
+
 
 }
 

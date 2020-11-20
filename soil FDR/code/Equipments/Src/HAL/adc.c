@@ -7,7 +7,7 @@ unsigned char *Get_Adc_Average(unsigned char times)
 
 	uint32_t temp_val=0;
 	unsigned char t;
-	unsigned int adcVbat;	//电压缓冲区
+//	unsigned int adcVbat;	//电压缓冲区
 	
 
 	for(t=0;t<times;t++)

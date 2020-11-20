@@ -3,9 +3,9 @@
 #include "main.h"
 typedef struct{
  unsigned char RtcWakeUP;
- 
+ unsigned int wakeup_period;
 }RTC_STRU;
-unsigned char *getRTC(void);
+void getRTC(void);
 void  setRtc(unsigned char* p,unsigned char item);
 void SetWakeUp(unsigned char *p);
 RTC_STRU *getRtcStatus(void);

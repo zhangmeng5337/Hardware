@@ -23,17 +23,17 @@
 
 
 
-#define DATA_FLASH_USER_START_ADDR   0x080C0000   /* Start @ of user Flash area */
-#define DATA_FLASH_USER_END_ADDR     0x080dffff   /* End @ of user Flash area */
+#define DATA_FLASH_USER_START_ADDR   0x080A0000   /* Start @ of user Flash area */
+#define DATA_FLASH_USER_END_ADDR     0x080bffff   /* End @ of user Flash area */
 
-#define FLASH_USER_START_ADDR   0x080E0000   /* Start @ of user Flash area */
-#define FLASH_USER_END_ADDR     0x080fffff   /* End @ of user Flash area */
+#define FLASH_USER_START_ADDR   0x080C0000   /* Start @ of user Flash area */
+#define FLASH_USER_END_ADDR     0x080dffff   /* End @ of user Flash area */
 
 void flash_write(uint32_t addr,unsigned char *data,uint16_t numtowrite)	;
 void flash_read(uint32_t addr,unsigned char *pbuffer,uint16_t numtoread);
-void flash_write2(uint32_t addr,unsigned char *data,uint16_t numtowrite)	;
-void flash_read2(uint32_t addr,unsigned char *pbuffer,uint16_t numtoread);
-void flash_init(void);
+void flash_write_Data(uint32_t addr,unsigned char *data,uint16_t numtowrite)	;
+void flash_read_Data(uint32_t addr,unsigned char *pbuffer,uint16_t numtoread);
+void flash_init(unsigned char flashsector);
 
 
 

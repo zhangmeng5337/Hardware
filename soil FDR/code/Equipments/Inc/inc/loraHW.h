@@ -2,7 +2,13 @@
 #define LORAHW_H_
 
 #include "main.h"
+#define DAT_FROM_LORA			4
+#define DAT_FROM_NBIOT          2
+#define DAT_FROM_PC				3
+#define DAT_FROM_RELAY			1
 
+
+#define DEBUG			1
 #define TransmitMode	0
 #define WorMOde			1	
 #define ConfigMOde		2
@@ -34,11 +40,14 @@ unsigned char loraSend(LORAHW_stru *p,unsigned char *buffer,unsigned int len);
 unsigned char loraGpioset(LORAHW_stru *p);
 void loraset(unsigned char num,unsigned char *p,unsigned char len);
 void LoraSetPayloadPackTx(unsigned cmd,unsigned char startaddr,unsigned char len);
-void ParamsSave(void);
+void ParamsRead(void);
 void loraModuleInit(void);
 void LoraTest(void);
 void Lora_RxCpltCallback(unsigned char uartNo);
 void LoraUartInit(void);
+void LoraSendPayloadPackTx(unsigned char *buffer,unsigned char len);
+void EnterStop(void);
+void ParamsSave(unsigned char datasrc);//²ÎÊý±£´æ
 
 
 #endif

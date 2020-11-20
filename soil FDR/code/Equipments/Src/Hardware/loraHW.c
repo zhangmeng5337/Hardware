@@ -1,5 +1,6 @@
 #include "loraHW.h"
 #include "loraHAL.h"
+#include "gateway.h"
 #include "register.h"
 #include "EEPROM.h"
 extern loraUart_stru loraUart;
@@ -8,50 +9,89 @@ extern uint32_t last_addr;
 extern LORA_Params_stru loraParams;
 extern UART_HandleTypeDef huart2,huart6;
 extern DMA_HandleTypeDef hdma_usart2_rx;
-void ParamsSave(void)
+void ParamsSave(unsigned char datasrc)//参数保存
+{
+    unsigned char p;
+	REG_val_stru *q;
+	unsigned char tmp;
+	uint32_t addr;
+	data_in_flash_stru *dataInFlash;
+	if(datasrc == 0)
+	{
+	     p = 0x5a;  //写入标志
+		// register_init();//寄存器初始化
+		 q =  getRegAddr();
+		 
+		 flash_init(0);
+		 addr = 0;
+		 flash_write(addr++,&p,1);//写入数据头
+		 flash_write(addr++,&(q->bindCount),1);//写入绑定设备数量
+		 
+		 dataInFlash = getDataFrameAddr();
+		 tmp = (u8)(dataInFlash->last_addr>>8);//数据帧上次读地址
+		 flash_write(addr++,&(tmp),1);	
+		 tmp = (u8)(dataInFlash->last_addr);
+		 flash_write(addr++,&(tmp),1);
+		 flash_write(addr,q->value,2048);//寄存器数值
+		 addr = addr +2048;	
+		 
+	}
+	else
+	{
+	
+	}
+}
+/**************************************************************
+数据存储结构：
+               数据头        绑定设备数量           寄存器数值
+长度（字节）          1             1                2048          
+***************************************************************/
+void ParamsRead(void)
 {
    unsigned char p;
    unsigned char tmp;
    REG_val_stru *q;
    uint32_t addr;
+	data_in_flash_stru *last;
+		 
+	 last = getDataFrameAddr();
    addr = 0;
    flash_read(addr++,&p,1);
    if(p!=0x5a)
    {
 	
-     p = 0x5a;
-	 register_init();
+     p = 0x5a;  //写入标志
+	 register_init();//寄存器初始化
 	 q =  getRegAddr();
-	 //loraModuleInit();
-		 flash_init();
-		addr = 0;
-	 flash_write(addr++,&p,1);
-	 flash_write(addr++,&(q->bindCount),1);
 	 
-	 tmp = (u8)(last_addr>>8);
+	 flash_init(0);
+	 addr = 0;
+	 flash_write(addr++,&p,1);//写入数据头
+	 flash_write(addr++,&(q->bindCount),1);//写入绑定设备数量
+
+	 tmp = (u8)((last->last_addr)>>8);//数据帧上次读地址
 	 flash_write(addr++,&(tmp),1);	
-	 tmp = (u8)(last_addr);
+	 tmp = (u8)(last->last_addr);
 	 flash_write(addr++,&(tmp),1);
 	 
-	 flash_write(addr,q->value,2048);
+	 flash_write(addr,q->value,2048);//寄存器数值
 	 addr = addr +2048;
-	// loraset(4,p,9);
    }
    else
    	{
    	    
 	     p = 0x5a;
 		 q =  getRegAddr();
-			 addr = 1;
-		 flash_read(addr++,&(q->bindCount),1);	
+		 addr = 1;
+		 flash_read(addr++,&(q->bindCount),1);	//读出绑定设备数量
 		 
+		 flash_read(addr++,&(tmp),1);//读出上次数据帧地址
+		 last->last_addr = tmp<<8;
 		 flash_read(addr++,&(tmp),1);
-		 last_addr = tmp<<8;
-		 flash_read(addr++,&(tmp),1);
-		 last_addr =last_addr+ tmp;
+		 last->last_addr =last->last_addr+ tmp;
 
-		 flash_read(addr,q->value,2048);	
-      flash_init();
+		 flash_read(addr,q->value,2048);	//寄存器数值
+        /* flash_init();
 			addr = 0;
 		 flash_write(addr++,&p,1);
 		 flash_write(addr++,&(q->bindCount),1);
@@ -62,7 +102,7 @@ void ParamsSave(void)
 		 flash_write(addr++,&(tmp),1);
 		 
 		 flash_write(addr,q->value,2048);
-		 addr = addr +2048;
+		 addr = addr +2048;*/
 		 //loraset(4,&p,9);	
    }
 		
@@ -104,6 +144,9 @@ void Lora_RxCpltCallback(unsigned char uartNo)
 			HAL_UART_DMAStop(&huart2);
 			HAL_UART_DMAResume(&huart2);
 			HAL_UART_Receive_DMA(&huart2,loraUart.lora1RxBuffer,LORA_BUFFER_SIZE);
+			if(loraUart.ack ==1)
+				loraUart.ack = 2;
+				
 		}
 	}
 	else if(uartNo == 6)
@@ -394,7 +437,7 @@ void loraset(unsigned char num,unsigned char *p,unsigned char len)
 		loraParams.reg0 = loraParams.reg0 &0xe7;
 		loraParams.reg0 = loraParams.reg0|0x00;//校验位设置bit4,3
 		
-		q = ReadRegister(0x1203);//空速
+		q = ReadRegister(0x1204);//空速
 		loraParams.reg0 = loraParams.reg0 &0xf8;
 		switch(q[1])
 		{
@@ -427,7 +470,7 @@ void loraset(unsigned char num,unsigned char *p,unsigned char len)
 	    else if(q[1]>=0x08&&q[1]<=0x10)
 			loraParams.reg1 = loraParams.reg1 |0x00;
 		
-		q = ReadRegister(0x1204);
+		q = ReadRegister(0x1205);
 		loraParams.reg2 = q[1]/1.5;//信道
 		
 		loraParams.reg3 = loraParams.reg3&0x7f;//rssi,bit7
@@ -496,7 +539,7 @@ unsigned char loraSend(LORAHW_stru *p,unsigned char *buffer,unsigned int len)
 	{
 		if(loraGpioset(p) == 0)
 		{
-			//HAL_Delay(100);
+			HAL_Delay(100);
 			//
 			HAL_UART_Transmit(&huart2,buffer,len,500);
 			//HAL_Delay(1000);
@@ -525,22 +568,22 @@ unsigned char loraSend(LORAHW_stru *p,unsigned char *buffer,unsigned int len)
 	}
 }
 
-
+unsigned char loraReg[9];
 unsigned char *LoraPayloadToArray()
 {
-	 unsigned char q[9];
+	 
 	unsigned char i;
 	i=0;
-	q[i++] = loraParams.addrH;
-	q[i++] = loraParams.addrL;
-	q[i++] = loraParams.netid;
-	q[i++] = loraParams.reg0;
-	q[i++] = loraParams.reg1;
-	q[i++] = loraParams.reg2;
-	q[i++] = loraParams.reg3;
-	q[i++] = loraParams.cryptH;
-	q[i++] = loraParams.cryptL;
-	return q;
+	loraReg[i++] = loraParams.addrH;
+	loraReg[i++] = loraParams.addrL;
+	loraReg[i++] = loraParams.netid;
+	loraReg[i++] = loraParams.reg0;
+	loraReg[i++] = loraParams.reg1;
+	loraReg[i++] = loraParams.reg2;
+	loraReg[i++] = loraParams.reg3;
+	loraReg[i++] = loraParams.cryptH;
+	loraReg[i++] = loraParams.cryptL;
+	return loraReg;
 }
 void LoraSetPayloadPackTx(unsigned cmd,unsigned char startaddr,unsigned char len)
 { 
@@ -572,73 +615,95 @@ void LoraSendPayloadPackTx(unsigned char *buffer,unsigned char len)
 { 
     unsigned char p[512];
 	unsigned char *q;  
-	 q = ReadRegister(0x1202);//目标lora地址
+	 q = ReadRegister(0x1203);//目标lora地址
 	 
 	p[0] = q[0];
 	p[1] = q[1];
-	 q = ReadRegister(0x1204);//信道
+	 q = ReadRegister(0x1205);//信道
 	p[2] = q[1];
 	 memcpy(p+3,buffer,len);
 	 LORAHW_stru lorahw;
 	 lorahw.loraNo = 0;
 	 lorahw.mode = TransmitMode;	 
 	 loraSend(&lorahw,p,len+3);
+	 getloraProcStatus()->ack = 1;
+	 
+	 	
 }
+//unsigned char loraSendRery()
+//{  
+//    static uint32_t reryTime;
+//	static unsigned char reryCount;
+//	if((HAL_GetTick()-reryTime)>=2)
+//	{
+//		if(getloraProcStatus()->ack == 1)
+//		{
+//			;//LoraSendPayloadPackTx(unsigned char *buffer,unsigned char len);
+//		}
 
+//	}
+
+
+//}
 void loraModuleInit()
 {
+
     unsigned char *p;
-	p = ReadRegister(0xf00b);
-	loraParams.addrH = p[0]; 
-	loraParams.addrL = p[1];
-	
-	loraParams.netid = 0;
-	
-	loraParams.reg0 = loraParams.reg0 &0x1f;
-	loraParams.reg0 = loraParams.reg0|0x60;//波特率设置，bit7,6,
-	
-	loraParams.reg0 = loraParams.reg0 &0xe7;
-	loraParams.reg0 = loraParams.reg0|0x00;//校验位设置bit4,3
-	
-	loraParams.reg0 =loraParams.reg0 &0xf8;	
-	loraParams.reg0 = loraParams.reg0|0x04;//空中速度设置bit2,1,0
-	
-	loraParams.reg1 = loraParams.reg1 &0x3f;
-	loraParams.reg1 = loraParams.reg1|0x00;//分包长度，bit7,6
-	
-	loraParams.reg1 = loraParams.reg1 &0xdf;
-	loraParams.reg1 = loraParams.reg1&0x00;//环境噪声，bit5
-	
-	loraParams.reg1 = loraParams.reg1 &0xfc;
-	loraParams.reg1 = loraParams.reg1&0x00;//发射功率，bit1,0
-	p = ReadRegister(0x1204);
-	loraParams.reg2 = p[1];//信道
-	
-	loraParams.reg3 = loraParams.reg3&0x7f;//rssi,bit7
-	loraParams.reg3 = loraParams.reg3|00;//rssi,bit7
-	
-	loraParams.reg3 = loraParams.reg3&0xbf;//rssi,bit6	
-	loraParams.reg3 = loraParams.reg3|0x40;//定点传输,bit6
-	
-	loraParams.reg3 = loraParams.reg3&0xdf;//中继功能传输,bit5
-	loraParams.reg3 = loraParams.reg3|0x00;//定点传输,bit5	
-	
-	loraParams.reg3 = loraParams.reg3&0xef;//lbt,bit4
-	loraParams.reg3 = loraParams.reg3|0x10;//lbt,bit4
-	
-	loraParams.reg3 = loraParams.reg3&0xf7;//wor接收,bit3
-	loraParams.reg3 = loraParams.reg3|0;//wor接收,bit3	
-	
-	loraParams.reg3 = loraParams.reg3&0xf8;//wor周期,bit2,1,0
-	loraParams.reg3 = loraParams.reg3|0x00;//wor周期,bit2,1,0	
-	
-	loraParams.cryptH = 0x64;//秘钥高字节
-	loraParams.cryptL = 0x46;//秘钥低字节
+	#if DEBUG 
+		p = ReadRegister(0xf00b);
+		loraParams.addrH = p[0]; 
+		loraParams.addrL = p[1];
+		
+		loraParams.netid = 0;
+		
+		loraParams.reg0 = loraParams.reg0 &0x1f;
+		loraParams.reg0 = loraParams.reg0|0x60;//波特率设置，bit7,6,
+		
+		loraParams.reg0 = loraParams.reg0 &0xe7;
+		loraParams.reg0 = loraParams.reg0|0x00;//校验位设置bit4,3
+		
+		loraParams.reg0 =loraParams.reg0 &0xf8;	
+		loraParams.reg0 = loraParams.reg0|0x04;//空中速度设置bit2,1,0
+		
+		loraParams.reg1 = loraParams.reg1 &0x3f;
+		loraParams.reg1 = loraParams.reg1|0x00;//分包长度，bit7,6
+		
+		loraParams.reg1 = loraParams.reg1 &0xdf;
+		loraParams.reg1 = loraParams.reg1&0x00;//环境噪声，bit5
+		
+		loraParams.reg1 = loraParams.reg1 &0xfc;
+		loraParams.reg1 = loraParams.reg1&0x00;//发射功率，bit1,0
+		p = ReadRegister(0x1205);
+		loraParams.reg2 = p[1];//信道
+		
+		loraParams.reg3 = loraParams.reg3&0x7f;//rssi,bit7
+		loraParams.reg3 = loraParams.reg3|00;//rssi,bit7
+		
+		loraParams.reg3 = loraParams.reg3&0xbf;//rssi,bit6	
+		loraParams.reg3 = loraParams.reg3|0x40;//定点传输,bit6
+		
+		loraParams.reg3 = loraParams.reg3&0xdf;//中继功能传输,bit5
+		loraParams.reg3 = loraParams.reg3|0x00;//定点传输,bit5	
+		
+		loraParams.reg3 = loraParams.reg3&0xef;//lbt,bit4
+		loraParams.reg3 = loraParams.reg3|0x10;//lbt,bit4
+		
+		loraParams.reg3 = loraParams.reg3&0xf7;//wor接收,bit3
+		loraParams.reg3 = loraParams.reg3|0;//wor接收,bit3	
+		
+		loraParams.reg3 = loraParams.reg3&0xf8;//wor周期,bit2,1,0
+		loraParams.reg3 = loraParams.reg3|0x00;//wor周期,bit2,1,0	
+		
+		loraParams.cryptH = 0x64;//秘钥高字节
+		loraParams.cryptL = 0x46;//秘钥低字节
+			LoraSetPayloadPackTx(0xc0,0,9);//写lora模块
+		//LoraSetPayloadPackTx(0xc1,0,9);//度lora模块参数
+		lorahw.mode = 2;
+	#else
+      loraset(4,0,0)；
+    #endif
 
 
-	LoraSetPayloadPackTx(0xc0,0,9);//写lora模块
-	//LoraSetPayloadPackTx(0xc1,0,9);//度lora模块参数
-	lorahw.mode = 2;
 
 	
 }
@@ -652,5 +717,9 @@ void LoraTest()
 	LoraSendPayloadPackTx(p,210);
 }
 
+void EnterStop(void)
+{
+	void EnterStop(void);
 
+}
 

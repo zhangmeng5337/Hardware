@@ -19,7 +19,6 @@ unsigned char Get_Network_status(void)
 void ServerIP_Pack(unsigned char *p)
 {
     unsigned char i;
-	unsigned char *q;
 	i = 0;
 	memcpy(Establish_TCP_Connection,TCP_ConnectCMD,sizeof(TCP_ConnectCMD)-1);
 	i = sizeof(TCP_ConnectCMD)-1;
@@ -59,7 +58,7 @@ void SIMCOM_ReConnect()
   
 }
 #define debug  1
-static uint32_t count = 0;
+//static uint32_t count = 0;
 void set_NetStatus(unsigned char flag)
 {
   NET_STAUS = flag;
@@ -133,7 +132,7 @@ void SIMCOM_Register_Network()
     break;
   case SIMCOM_NET_PASS_THROUGH:
     {
-      if (sendCommand((char*)Establish_TCP_Connection, "OK", 500000, 1) == Success)
+      if (sendCommand(Establish_TCP_Connection, "OK", 500000, 1) == Success)
       {
 
         NET_STAUS=SIMCOM_NET_OK;
@@ -146,7 +145,7 @@ void SIMCOM_Register_Network()
     {
       static unsigned char tx_count;
       
-      if (sendCommand((char*)one_net_key, "received", 140000, 1) == Success)
+      if (sendCommand(one_net_key, "received", 140000, 1) == Success)
       {
         NET_STAUS=SIMCOM_NET_OK;          
       } 

@@ -71,17 +71,27 @@ function: user flash Init
 input:no
 output:no
 *******************************************************************************/
-void flash_init()
+void flash_init(unsigned char flashsector)
 {
 	/* Fill EraseInit structure*/
 	FLASH_EraseInitTypeDef  EraseInitStruct;
 	uint32_t error=0;
-	unsigned char i;
 	HAL_FLASH_Unlock();             //解锁	
-	StartSector = GetSector(FLASH_USER_START_ADDR); //获取FLASH的Sector编号
-	EndSector = GetSector(FLASH_USER_END_ADDR);    
+	if(flashsector == 0)
+	{
+		StartSector = GetSector(FLASH_USER_START_ADDR); //获取FLASH的Sector编号
+		EndSector = GetSector(FLASH_USER_END_ADDR);
 
-FLASH_WaitForLastOperation(FLASH_WAITETIME);                //等待上次操作完成
+	}
+	else
+	{
+		StartSector = GetSector(DATA_FLASH_USER_START_ADDR); //获取FLASH的Sector编号
+		EndSector = GetSector(DATA_FLASH_USER_END_ADDR);
+
+	}
+    
+
+    FLASH_WaitForLastOperation(FLASH_WAITETIME);                //等待上次操作完成
 	EraseInitStruct.TypeErase=FLASH_TYPEERASE_SECTORS;       //擦除类型，扇区擦除 
 	EraseInitStruct.Sector=StartSector;   //要擦除的扇区
 	EraseInitStruct.NbSectors=1;                             //一次只擦除一个扇区
@@ -144,13 +154,13 @@ void flash_read(uint32_t addr,unsigned char *pbuffer,uint16_t numtoread)
 		Address = Address+1;
 	}
 }
-void flash_write2(uint32_t addr,unsigned char *data,uint16_t numtowrite)	
+void flash_write_Data(uint32_t addr,unsigned char *data,uint16_t numtowrite)	
 {
 	int i;
 	uint32_t Address;
 	//HAL_FLASH_Unlock();
     
-	Address=DATA_FLASH_USER_START_ADDR+4*addr;
+	Address=DATA_FLASH_USER_START_ADDR+addr;
 	for(i=0;i<numtowrite;i++)
 	{
 		FLASH_Program_Byte(Address,(uint8_t)(data[i]));	
@@ -163,12 +173,12 @@ void flash_write2(uint32_t addr,unsigned char *data,uint16_t numtowrite)
 function: read data from flash
 input:addr is the address;
 *******************************************************************************/
-void flash_read2(uint32_t addr,unsigned char *pbuffer,uint16_t numtoread)	
+void flash_read_Data(uint32_t addr,unsigned char *pbuffer,uint16_t numtoread)	
 {
 	uint16_t i;
 	uint32_t tmp;
 	uint32_t Address;
-	Address = DATA_FLASH_USER_START_ADDR+4*addr;
+	Address = DATA_FLASH_USER_START_ADDR+addr;
 	for(i=0;i<numtoread;i++)
 	{
 		 tmp = *(__IO uint32_t *)Address;
@@ -176,5 +186,6 @@ void flash_read2(uint32_t addr,unsigned char *pbuffer,uint16_t numtoread)
 		Address = Address+1;
 	}
 }
+
 
 

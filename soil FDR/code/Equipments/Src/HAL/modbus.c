@@ -11,7 +11,7 @@ void Modbus_07_Solve(void);
 void Modbus_08_Solve(void);
 void Modbus_09_Solve(void);
 void Modbus_16_Solve(void);
-void RS485_SendData(u8 *buff,u8 len);
+void RS485_SendData(u8 *buff,u8 len,u8 flag);
 //extern factor_stru factor_usr;
 u16 startRegAddr;
 u16 RegNum;
@@ -58,7 +58,7 @@ void sensorModbusRate(unsigned int p,unsigned char num)
 			calCRC=CRC_Compute(modbus_usr.RS485_TX_BUFF,6);
 		   modbus_usr.RS485_TX_BUFF[6]=(calCRC>>8)&0xFF;		 //CRC高地位不对吗？  // 先高后低
 		   modbus_usr.RS485_TX_BUFF[7]=(calCRC)&0xFF;
-			  RS485_SendData(modbus_usr.RS485_TX_BUFF,8);
+		   RS485_SendData(modbus_usr.RS485_TX_BUFF,8,0);
 
 	   }
 		RS485_Init();
@@ -93,7 +93,14 @@ void RS485_Init()
     }
     HAL_GPIO_WritePin(GPIOA, RS485_EN1_Pin, GPIO_PIN_RESET);
     modbus_usr.RS485_TX_EN=0;//默认为接收模式
-    HAL_UART_Receive_IT(&huart5, &res, 1);
+    //HAL_UART_Receive_IT(&huart5, &res, 1);
+		
+	__HAL_UART_CLEAR_IDLEFLAG(&huart5);
+	__HAL_UART_DISABLE_IT(&huart5, UART_IT_IDLE);	//使能空闲中断
+	HAL_UART_DMAStop(&huart5);
+	HAL_UART_DMAResume(&huart5);
+	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);	//使能空闲中断
+	HAL_UART_Receive_DMA(&huart5,modbus_usr.RS485_RX_BUFF,MODBUS_BSIZE);
 }
 
 
@@ -135,37 +142,40 @@ unsigned char *modbusBuffer()
 *************************************************************/
 void RS485_RxCpltCallback()
 {
-    u8 err;
-	  UART_HandleTypeDef huart5;
-  //  if(huart->Instance == USART1)
-    {
-        if(HAL_UART_GetError(&huart5)) err=1;//检测到噪音、帧错误或校验错误
-        else err=0;
-        if((modbus_usr.RS485_RX_CNT<2047)&&(err==0))
-        {
-            modbus_usr.RS485_RX_BUFF[modbus_usr.RS485_RX_CNT]=res;
-            modbus_usr.RS485_RX_CNT++;
-			modbus_usr.RS485_FrameFlag=1;//置位帧结束标记
-            Tick4ms =HAL_GetTick();			 //当接收到一个新的字节，将定时器7复位为0，重新计时（相当于喂狗）
-						//开始计时
-        }            
-        HAL_UART_Receive_IT(&huart5, &res, 1); 	  // 重新注册一次，要不然下次收不到了
-    }
+//    u8 err;
+	  
+//	//  if(huart->Instance == USART1)
+//	{
+//		if(HAL_UART_GetError(&huart5)) err=1;//检测到噪音、帧错误或校验错误
+//		else err=0;
+//		if((modbus_usr.RS485_RX_CNT<2047)&&(err==0))
+//		{
+//			modbus_usr.RS485_RX_BUFF[modbus_usr.RS485_RX_CNT]=res;
+//			modbus_usr.RS485_RX_CNT++;
+//			modbus_usr.RS485_FrameFlag=1;//置位帧结束标记
+//			Tick4ms =HAL_GetTick();			 //当接收到一个新的字节，将定时器7复位为0，重新计时（相当于喂狗）
+//			//开始计时
+//		}            
+//		HAL_UART_Receive_IT(&huart5, &res, 1); 	  // 重新注册一次，要不然下次收不到了
+			modbus_usr.RS485_FrameFlag=2;//置位帧结束标记
+			HAL_UART_DMAStop(&huart5);
+			HAL_UART_DMAResume(&huart5);
+			HAL_UART_Receive_DMA(&huart5,modbus_usr.RS485_RX_BUFF,MODBUS_BSIZE);
 }
 
 //////////////////////////////////////////////////////////////////////////////
 //发送n个字节数据
 //buff:发送区首地址
 //len：发送的字节数
-void RS485_SendData(u8 *buff,u8 len)
+void RS485_SendData(u8 *buff,u8 len,unsigned char flag)
 {
-	UART_HandleTypeDef huart5;
-
+	
+    if(flag == 0)
     HAL_GPIO_WritePin(GPIOA, RS485_EN1_Pin, GPIO_PIN_SET);
     modbus_usr.RS485_TX_EN=1;//切换为发送模式
     //  while(len--)
     {
-        HAL_UART_Transmit(&huart5,buff,len,100);
+        HAL_UART_Transmit(&huart5,buff,len,300);
         //while(USART_GetFlagStatus(USART2,USART_FLAG_TXE)==RESET);//等待发送区为空
         // USART_SendData(USART2,*(buff++));
     }
@@ -278,9 +288,9 @@ void RS485_Service(void)
             }
         }
        
-        modbus_usr.RS485_FrameFlag=0;//复位帧结束标志
-        modbus_usr.RS485_RX_CNT=0;//接收计数器清零
-        modbus_usr.RS485_TX_EN=0;//开启接收模式
+       // modbus_usr.RS485_FrameFlag=0;//复位帧结束标志
+       // modbus_usr.RS485_RX_CNT=0;//接收计数器清零
+       // modbus_usr.RS485_TX_EN=0;//开启接收模式
     }
 		if( modbus_usr.RS485_FrameFlag==3)
 		{
@@ -428,7 +438,7 @@ void Modbus_06_Solve(void)
 		if(modbus_role == 0)
 		{
 		   modbus_role = 2;
-		   RS485_SendData(modbus_usr.RS485_TX_BUFF,8);
+		   RS485_SendData(modbus_usr.RS485_TX_BUFF,8,0);
 		}
 		else if(modbus_role == 1)
 		{
@@ -494,7 +504,7 @@ void Modbus_08_Solve(void)
 		if(modbus_role == 0)
 		{
 		   modbus_role = 2;
-		   RS485_SendData(modbus_usr.RS485_TX_BUFF,20);
+		   RS485_SendData(modbus_usr.RS485_TX_BUFF,20,0);
 		}
 		else if(modbus_role == 1)
 		{
@@ -576,7 +586,7 @@ void Modbus_Pack(modbus_pack_stru p)
 		modbus_usr.RS485_TX_BUFF[6]=(calCRC>>8)&0xFF;		   //CRC高地位不对吗？  // 先高后低
 		modbus_usr.RS485_TX_BUFF[7]=(calCRC)&0xFF;
 		
-		RS485_SendData(modbus_usr.RS485_TX_BUFF,8);
+		RS485_SendData(modbus_usr.RS485_TX_BUFF,8,0);
 }
 unsigned char *modbusRxResult()
 {
